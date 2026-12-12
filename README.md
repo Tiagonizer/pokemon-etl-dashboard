@@ -1,6 +1,6 @@
 # Pokémon ETL + Dashboard
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://SEU-APP.streamlit.app)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://pokemon-etl-tiago.streamlit.app/)
 
 
 Pipeline de dados completo (ETL) com as **9 gerações de Pokémon** (1025 pokémons), alimentando um dashboard interativo para explorar, filtrar e comparar os dados.
