@@ -1,5 +1,8 @@
 # Pokémon ETL + Dashboard
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://SEU-APP.streamlit.app)
+
+
 Pipeline de dados completo (ETL) com as **9 gerações de Pokémon** (1025 pokémons), alimentando um dashboard interativo para explorar, filtrar e comparar os dados.
 
 ![Tela de exploração do dashboard](docs/explorar.png)
@@ -21,22 +24,22 @@ flowchart LR
 
 ## Funcionalidades do dashboard
 
-| Aba | O que mostra |
-|---|---|
-| **Explorar** | Tabela com as imagens dos pokémons, filtros por geração, tipo e busca por nome |
-| **Gráficos** | Tipos mais comuns por geração, Top 5 por stat e média de stats por geração |
-| **Comparar** | Dois pokémons lado a lado, com tabela de stats e gráfico de radar |
+| Aba                 | O que mostra                                                                      |
+| ------------------- | --------------------------------------------------------------------------------- |
+| **Explorar**  | Tabela com as imagens dos pokémons, filtros por geração, tipo e busca por nome |
+| **Gráficos** | Tipos mais comuns por geração, Top 5 por stat e média de stats por geração   |
+| **Comparar**  | Dois pokémons lado a lado, com tabela de stats e gráfico de radar               |
 
 ![Comparação entre dois pokémons](docs/comparar.png)
 
 ## Tecnologias
 
-| Camada | Ferramenta |
-|---|---|
-| Linguagem | Python |
-| Coleta | `requests` |
-| Tratamento | `pandas`, `numpy` |
-| Armazenamento | SQLite |
+| Camada         | Ferramenta                |
+| -------------- | ------------------------- |
+| Linguagem      | Python                    |
+| Coleta         | `requests`              |
+| Tratamento     | `pandas`, `numpy`     |
+| Armazenamento  | SQLite                    |
 | Visualização | `matplotlib`, Streamlit |
 
 ## Decisões técnicas
@@ -82,7 +85,6 @@ python etl.py
 
 - Testes automatizados para a etapa de transformação
 - Consultas SQL analíticas sobre o banco
-- Publicação do app online
 
 ## Autor
 
