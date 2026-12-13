@@ -1,5 +1,5 @@
 import sqlite3
-
+import io
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -17,7 +17,8 @@ CORES_TIPOS = {
 }
 
 STATS = ['hp', 'attack', 'defense', 'sp_attack', 'sp_defense', 'speed']
-
+ROTULOS = {'hp': 'HP', 'attack': 'Atq', 'defense': 'Def',
+           'sp_attack': 'SpA', 'sp_defense': 'SpD', 'speed': 'Vel'}
 
 @st.cache_data
 def carregar_dados():
@@ -61,11 +62,18 @@ def grafico_medias(df):
     return fig
 
 
+def descrever_tipos(p):
+    tipos = [p['tipo_1']]
+    if pd.notna(p['tipo_2']):
+        tipos.append(p['tipo_2'])
+    return " / ".join(tipos)
+
+
 def grafico_radar(p1, p2):
     angulos = np.linspace(0, 2 * np.pi, len(STATS), endpoint=False).tolist()
     angulos += angulos[:1]  # repete o primeiro para fechar o polígono
 
-    fig, ax = plt.subplots(figsize=(5, 5), subplot_kw={'polar': True})
+    fig, ax = plt.subplots(figsize=(4.5, 4.5), subplot_kw={'polar': True})
 
     for p, cor in [(p1, 'crimson'), (p2, 'steelblue')]:
         valores = [p[s] for s in STATS]
@@ -74,8 +82,8 @@ def grafico_radar(p1, p2):
         ax.fill(angulos, valores, color=cor, alpha=0.25)
 
     ax.set_xticks(angulos[:-1])
-    ax.set_xticklabels(STATS)
-    ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.1))
+    ax.set_xticklabels([ROTULOS[s] for s in STATS])
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.08), ncol=2, frameon=False)
     return fig
 
 
@@ -163,27 +171,34 @@ with aba_graficos:
 
 with aba_comparar:
     nomes = sorted(df['nome'])
-    col_a, col_b = st.columns(2)
+    col_a, col_b, col_radar = st.columns([2, 2, 3])
 
-    nome_1 = col_a.selectbox("Primeiro pokémon", nomes, index=nomes.index('pikachu'))
-    nome_2 = col_b.selectbox("Segundo pokémon", nomes, index=nomes.index('charizard'))
-
-    p1 = df[df['nome'] == nome_1].iloc[0]
-    p2 = df[df['nome'] == nome_2].iloc[0]
-
-    for coluna, p in [(col_a, p1), (col_b, p2)]:
+    escolhidos = []
+    for coluna, rotulo, padrao in [
+        (col_a, "Primeiro pokémon", "pikachu"),
+        (col_b, "Segundo pokémon", "charizard"),
+    ]:
         with coluna:
-            if p['imagem']:
-                st.image(p['imagem'], width=150)
-            st.subheader(p['nome'].capitalize())
-            st.write(f"Tipos: {p['tipo_1']}" + (f" / {p['tipo_2']}" if p['tipo_2'] else ""))
+            nome = st.selectbox(rotulo, nomes, index=nomes.index(padrao))
+            p = df[df['nome'] == nome].iloc[0]
+            escolhidos.append(p)
 
-    comparacao = pd.DataFrame({
-        p1['nome']: p1[STATS].astype(int),
-        p2['nome']: p2[STATS].astype(int),
-    })
-    st.dataframe(comparacao)
+            col_img, col_txt = st.columns([1, 2])
+            with col_img:
+                if pd.notna(p['imagem']):
+                    st.image(p['imagem'], width=100)
+            with col_txt:
+                st.subheader(p['nome'].capitalize())
+                st.write(descrever_tipos(p))
 
-    fig = grafico_radar(p1, p2)
-    st.pyplot(fig)
-    plt.close(fig)
+            tabela = p[STATS].astype(int).rename(index=ROTULOS).to_frame(name='valor')
+            st.dataframe(tabela)
+
+    p1, p2 = escolhidos
+
+    with col_radar:
+        fig = grafico_radar(p1, p2)
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format='png', bbox_inches='tight', dpi=150)
+        plt.close(fig)
+        st.image(buffer, width=440)
